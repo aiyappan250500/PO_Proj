@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PO Mails Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #b0c4de;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 98vw;
+            height: 97vh;
+            margin: 10px auto;
+            background-color: #b0c4de;
+            border: 2px solid #000;
+            box-sizing: border-box;
+        }
+        h1 {
+            text-align: center;
+            text-decoration: underline;
+            font-size: 2em;
+            margin-top: 20px;
+        }
+        .main {
+            display: flex;
+            height: 90%;
+            margin: 20px;
+        }
+        .tree-panel {
+            width: 35%;
+            background: #e6f2e6;
+            margin: 10px;
+            padding: 30px 10px 10px 30px;
+            box-sizing: border-box;
+            border: 1px solid #b0c4de;
+        }
+        .tree-panel ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        .tree-panel li {
+            margin: 10px 0;
+            font-size: 1.2em;
+        }
+        .right-panel {
+            width: 65%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            background: #e6f2e6;
+            margin: 10px;
+            padding: 10px 30px 10px 10px;
+            box-sizing: border-box;
+            border: 1px solid #b0c4de;
+        }
+        .section {
+            background: #e6f2e6;
+            border: 1px solid #b0c4de;
+            margin-bottom: 10px;
+            padding: 20px 0 20px 30px;
+            min-height: 120px;
+        }
+        .section label {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .section input[type="file"] {
+            margin: 10px 0 0 0;
+        }
+        .section input[type="text"] {
+            margin: 10px 0 0 0;
+            width: 60%;
+            padding: 5px;
+        }
+        .section button {
+            margin-left: 40px;
+            margin-top: 10px;
+            padding: 8px 30px;
+            font-size: 1.1em;
+            background: #fff;
+            border: 2px solid #b0c4de;
+            box-shadow: 2px 2px 3px #888;
+            cursor: pointer;
+        }
+        .section button:active {
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>PO Mails Upload</h1>
+    <div class="main">
+        <div class="tree-panel">
+            <div id="tree"></div>
+        </div>
+        <div class="right-panel">
+            <div class="section">
+                <label>Upload Mail</label><br><br>
+                Choose File
+                <form id="uploadForm" enctype="multipart/form-data" method="post" action="upload" style="display:inline;">
+                    <input type="file" name="file" required>
+                    <button type="submit">Upload Mail</button>
+                </form>
+            </div>
+            <div class="section">
+                <label>Batch Upload</label><br><br>
+                Choose Files
+                <form id="batchForm" enctype="multipart/form-data" method="post" action="upload" style="display:inline;">
+                    <input type="file" name="file" multiple required>
+                    <button type="submit">Batch Upload</button>
+                </form>
+            </div>
+            <div class="section">
+                <label>Download MAIL</label><br><br>
+                Download location
+                <form id="downloadForm" method="get" action="download" style="display:inline;">
+                    <input type="text" name="file" placeholder="Enter file path (year/vendor/filename)">
+                    <button type="submit">Download Mail</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+async function fetchTree() {
+    const res = await fetch('tree');
+    const data = await res.json();
+    document.getElementById('tree').innerHTML = renderTree(data);
+}
+function renderTree(data) {
+    let html = '<ul>';
+    for (const year in data) {
+        html += `<li>${year}<ul>`;
+        for (const vendor in data[year]) {
+            html += `<li>${vendor}<ul>`;
+            for (const file of data[year][vendor]) {
+                html += `<li><input type='checkbox' value='${year}/${vendor}/${file}'>${file}</li>`;
+            }
+            html += '</ul></li>';
+        }
+        html += '</ul></li>';
+    }
+    html += '</ul>';
+    return html;
+}
+function downloadSelected() {
+    const checked = Array.from(document.querySelectorAll('#tree input[type=checkbox]:checked'));
+    checked.forEach(cb => window.open('download?file=' + encodeURIComponent(cb.value)));
+}
+fetchTree();
+</script>
+</body>
+</html>

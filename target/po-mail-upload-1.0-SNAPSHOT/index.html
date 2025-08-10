@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PO Mails Upload</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #b0c4de; margin: 0; padding: 0; }
+        .container { width: 90%; margin: 20px auto; background-color: #e6f2ff; border: 2px solid #000; padding: 20px; box-shadow: 5px 5px 15px rgba(0,0,0,0.3); }
+        h1 { text-align: center; text-decoration: underline; }
+        .main { display: flex; }
+        .left { width: 35%; background: #e8f5e9; padding: 20px; }
+        .right { width: 65%; background: #e8f5e9; padding: 20px; }
+        .btn { display: block; width: 80%; margin: 20px auto; padding: 10px; font-size: 16px; cursor: pointer; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 5px #888; }
+        #tree { background: #fff; border: 1px solid #aaa; padding: 10px; min-height: 200px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>PO Mails Upload</h1>
+    <div class="main">
+        <div class="left">
+            <form id="uploadForm" enctype="multipart/form-data" method="post" action="upload">
+                <label><b>Upload Mail</b></label><br>
+                <input type="file" name="file" required><br>
+                <button class="btn" type="submit">Upload Mail</button>
+            </form>
+            <form id="batchForm" enctype="multipart/form-data" method="post" action="upload">
+                <label><b>Batch Upload</b></label><br>
+                <input type="file" name="file" multiple required><br>
+                <button class="btn" type="submit">Batch Upload</button>
+            </form>
+        </div>
+        <div class="right">
+            <b>Mail Tree</b>
+            <div id="tree"></div>
+            <button class="btn" onclick="downloadSelected()">Download Mail</button>
+        </div>
+    </div>
+</div>
+<script>
+async function fetchTree() {
+    const res = await fetch('tree');
+    const data = await res.json();
+    document.getElementById('tree').innerHTML = renderTree(data);
+}
+function renderTree(data) {
+    let html = '<ul>';
+    for (const year in data) {
+        html += `<li>${year}<ul>`;
+        for (const vendor in data[year]) {
+            html += `<li>${vendor}<ul>`;
+            for (const file of data[year][vendor]) {
+                html += `<li><input type='checkbox' value='${year}/${vendor}/${file}'>${file}</li>`;
+            }
+            html += '</ul></li>';
+        }
+        html += '</ul></li>';
+    }
+    html += '</ul>';
+    return html;
+}
+function downloadSelected() {
+    const checked = Array.from(document.querySelectorAll('#tree input[type=checkbox]:checked'));
+    checked.forEach(cb => window.open('download?file=' + encodeURIComponent(cb.value)));
+}
+fetchTree();
+</script>
+</body>
+</html>
